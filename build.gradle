@@ -34,7 +34,7 @@ repositories {
 }
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    runtimeOnly fg.deobf('curse.maven:mobs-use-shields-1479835:8926669')
+    runtimeOnly fg.deobf('curse.maven:mobs-use-shields-1479835:9733721')
     runtimeOnly fg.deobf('curse.maven:neurolib-1484243:7897734')
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
