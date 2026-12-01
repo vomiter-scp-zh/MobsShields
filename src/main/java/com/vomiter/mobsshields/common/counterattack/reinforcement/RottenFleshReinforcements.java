@@ -19,19 +19,19 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.event.entity.living.ShieldBlockEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -47,7 +47,7 @@ public final class RottenFleshReinforcements {
     private RottenFleshReinforcements() {}
 
     public static void init(){
-        IEventBus bus = MinecraftForge.EVENT_BUS;
+        IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.LOWEST, Events::onDamage);
         bus.addListener(EventPriority.LOWEST, Events::onShieldBlock);
         bus.addListener(EventPriority.LOWEST, Events::onJoinLevel);
@@ -63,7 +63,7 @@ public final class RottenFleshReinforcements {
 
     static class Events{
 
-        public static void onZombieTick(LivingEvent.LivingTickEvent event) {
+        public static void onZombieTick(EntityTickEvent.Pre event) {
             if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof Zombie zombie)) return;
             if (!isSummoned(zombie)) return;
             CompoundTag state = zombie.getPersistentData().getCompound(SUMMON_TAG);
@@ -96,20 +96,19 @@ public final class RottenFleshReinforcements {
             if (isSummoned(event.getEntity())) event.setDroppedExperience(0);
         }
 
-        public static void onDamage(LivingDamageEvent event) {
+        public static void onDamage(LivingDamageEvent.Post event) {
             queueCommand(event.getEntity(), event.getSource(),
-                    () -> !event.isCanceled() && event.getAmount() > 0);
+                    () -> event.getNewDamage() > 0);
         }
 
-        public static void onShieldBlock(ShieldBlockEvent event) {
+        public static void onShieldBlock(LivingShieldBlockEvent event) {
             if (event.getEntity().getUseItem().getItem() instanceof RottenFleshShieldItem) {
                 queueCommand(event.getEntity(), event.getDamageSource(),
-                        () -> !event.isCanceled() && event.getBlockedDamage() > 0);
+                        () -> !event.isCanceled() && event.getBlocked() && event.getDamageContainer().getBlockedDamage() > 0);
             }
         }
 
-        public static void onServerTick(TickEvent.ServerTickEvent event) {
-            if (event.phase != TickEvent.Phase.END) return;
+        public static void onServerTick(ServerTickEvent.Post event) {
             // Wait until later listeners have finalized damage/block cancellation and amounts.
             while (!PENDING_COMMANDS.isEmpty()) {
                 PendingCommand pending = PENDING_COMMANDS.removeFirst();
@@ -118,7 +117,7 @@ public final class RottenFleshReinforcements {
                 if (!pending.accepted().getAsBoolean() || !attacker.isAlive()
                         || holder.level() != attacker.level()) continue;
                 ReinforcementOrders orders = ReinforcementOrders.get(event.getServer());
-                var truce = holder.getEffect(ShieldEffects.ZOMBIE_TRUCE.get());
+                var truce = holder.getEffect(ShieldEffects.ZOMBIE_TRUCE);
                 long validUntil = ReinforcementOrders.now(event.getServer()) + (truce == null ? 1 : truce.getDuration());
                 orders.command(holder.getUUID(), attacker, validUntil);
             }
@@ -136,13 +135,13 @@ public final class RottenFleshReinforcements {
 
         public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
             Player player = event.getEntity();
-            var truce = player.getEffect(ShieldEffects.ZOMBIE_TRUCE.get());
+            var truce = player.getEffect(ShieldEffects.ZOMBIE_TRUCE);
             if (truce == null || !player.getPersistentData().contains(TRUCE_EXPIRY_TAG)) return;
             long remaining = player.getPersistentData().getLong(TRUCE_EXPIRY_TAG)
                     - ReinforcementOrders.now(player.getServer());
             if (remaining < truce.getDuration()) {
-                player.removeEffect(ShieldEffects.ZOMBIE_TRUCE.get());
-                if (remaining > 0) player.addEffect(new MobEffectInstance(ShieldEffects.ZOMBIE_TRUCE.get(),
+                player.removeEffect(ShieldEffects.ZOMBIE_TRUCE);
+                if (remaining > 0) player.addEffect(new MobEffectInstance(ShieldEffects.ZOMBIE_TRUCE,
                         (int) remaining, truce.getAmplifier(), truce.isAmbient(), truce.isVisible(), truce.showIcon()));
             }
         }
@@ -166,8 +165,8 @@ public final class RottenFleshReinforcements {
             zombie.discard();
             return;
         }
-        ForgeEventFactory.onFinalizeSpawn(zombie, level, level.getCurrentDifficultyAt(zombie.blockPosition()),
-                MobSpawnType.MOB_SUMMONED, new Zombie.ZombieGroupData(false, false), null);
+        EventHooks.finalizeMobSpawn(zombie, level, level.getCurrentDifficultyAt(zombie.blockPosition()),
+                MobSpawnType.MOB_SUMMONED, new Zombie.ZombieGroupData(false, false));
         zombie.setBaby(false);
         zombie.setCanPickUpLoot(false);
         zombie.setPersistenceRequired();
@@ -193,7 +192,7 @@ public final class RottenFleshReinforcements {
             zombie.setItemSlot(EquipmentSlot.HEAD, Blocks.CARVED_PUMPKIN.asItem().getDefaultInstance());
             holder.getPersistentData().putLong(TRUCE_EXPIRY_TAG,
                     Math.max(expiresAt, holder.getPersistentData().getLong(TRUCE_EXPIRY_TAG)));
-            holder.addEffect(new MobEffectInstance(ShieldEffects.ZOMBIE_TRUCE.get(),
+            holder.addEffect(new MobEffectInstance(ShieldEffects.ZOMBIE_TRUCE,
                     lifetime));
         }
         // Persist the latest owner order too, so that unloaded summons receive it when they return.
@@ -242,7 +241,7 @@ public final class RottenFleshReinforcements {
     }
 
     private static void queueCommand(LivingEntity holder, DamageSource source, BooleanSupplier accepted) {
-        if (!holder.level().isClientSide() && holder.hasEffect(ShieldEffects.ZOMBIE_TRUCE.get())
+        if (!holder.level().isClientSide() && holder.hasEffect(ShieldEffects.ZOMBIE_TRUCE)
                 && source.getEntity() instanceof LivingEntity attacker && attacker != holder) {
             PENDING_COMMANDS.addLast(new PendingCommand(holder, attacker, accepted));
         }

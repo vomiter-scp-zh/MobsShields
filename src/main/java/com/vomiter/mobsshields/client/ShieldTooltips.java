@@ -13,8 +13,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.math.BigDecimal;
@@ -83,9 +84,9 @@ public final class ShieldTooltips {
         effect(lines, MobEffects.DIG_SLOWDOWN, fatigue, "bare");
     }
 
-    private static void effect(List<Component> lines, MobEffect effect, double chance, String condition) {
+    private static void effect(List<Component> lines, Holder<MobEffect> effect, double chance, String condition) {
         if (chance == 0) return;
-        Component name = Component.translatable(effect.getDescriptionId()).append(" I").withStyle(ChatFormatting.RED);
+        Component name = Component.translatable(effect.value().getDescriptionId()).append(" I").withStyle(ChatFormatting.RED);
         lines.add(text(condition, name, percent(chance)).withStyle(ChatFormatting.GRAY));
     }
 

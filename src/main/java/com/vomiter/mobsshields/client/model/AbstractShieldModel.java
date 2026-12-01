@@ -43,7 +43,7 @@ public abstract class AbstractShieldModel extends HierarchicalModel<LivingEntity
 
     @Override
     public final void renderToBuffer(PoseStack pose, VertexConsumer vertices, int light, int overlay,
-                                     float red, float green, float blue, float alpha) {
-        root.render(pose, vertices, light, overlay, red, green, blue, alpha);
+                                     int color) {
+        root.render(pose, vertices, light, overlay, color);
     }
 }

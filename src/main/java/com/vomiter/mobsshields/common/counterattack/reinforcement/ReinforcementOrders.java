@@ -2,6 +2,7 @@ package com.vomiter.mobsshields.common.counterattack.reinforcement;
 
 import com.vomiter.mobsshields.MobsShields;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -21,7 +22,7 @@ public final class ReinforcementOrders extends SavedData {
 
     public static ReinforcementOrders get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
-                ReinforcementOrders::load, ReinforcementOrders::new, DATA_ID);
+                new SavedData.Factory<>(ReinforcementOrders::new, ReinforcementOrders::load), DATA_ID);
     }
 
     public static long now(MinecraftServer server) { return server.overworld().getGameTime(); }
@@ -47,7 +48,7 @@ public final class ReinforcementOrders extends SavedData {
         if (orders.values().removeIf(order -> now >= order.expiresAt())) setDirty();
     }
 
-    public static ReinforcementOrders load(CompoundTag tag) {
+    public static ReinforcementOrders load(CompoundTag tag, HolderLookup.Provider registries) {
         ReinforcementOrders data = new ReinforcementOrders();
         ListTag list = tag.getList("orders", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -61,7 +62,7 @@ public final class ReinforcementOrders extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         orders.forEach((owner, order) -> {
             CompoundTag entry = new CompoundTag();

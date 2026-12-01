@@ -10,7 +10,7 @@ import com.vomiter.mobsshields.common.item.AbstractMobShieldItem;
 import com.vomiter.mobsshields.common.item.HoglinShieldItem;
 import com.vomiter.mobsshields.common.item.SquidShieldItem;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.function.Supplier;
 

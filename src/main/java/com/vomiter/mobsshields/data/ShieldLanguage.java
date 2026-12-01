@@ -3,7 +3,7 @@ package com.vomiter.mobsshields.data;
 import com.vomiter.mobsshields.MobsShields;
 import com.vomiter.mobsshields.registry.ShieldItems;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public final class ShieldLanguage extends LanguageProvider {
     private final boolean chinese;

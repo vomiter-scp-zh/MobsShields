@@ -2,19 +2,18 @@ package com.vomiter.mobsshields.data;
 
 import com.vomiter.mobsshields.registry.ShieldItems;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.Tags;
 
-import java.util.function.Consumer;
-
+import java.util.concurrent.CompletableFuture;
 public final class ShieldRecipes extends RecipeProvider {
-    public ShieldRecipes(PackOutput output) { super(output); }
+    public ShieldRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) { super(output, lookup); }
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipes) {
+    protected void buildRecipes(RecipeOutput recipes) {
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ShieldItems.WITHER_RIB_SHIELD.get())
                 .pattern("BKB").pattern("BSB").pattern(" B ")
                 .define('B', Items.BONE).define('K', Items.WITHER_SKELETON_SKULL).define('S', Items.SHIELD)

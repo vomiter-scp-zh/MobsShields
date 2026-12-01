@@ -1,28 +1,28 @@
 package com.vomiter.mobsshields.common;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ShieldConfig {
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.DoubleValue HOGLIN_KNOCKBACK;
-    public static final ForgeConfigSpec.DoubleValue GOLDEN_KNOCKBACK;
-    public static final ForgeConfigSpec.DoubleValue GOLDEN_DAMAGE;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.DoubleValue HOGLIN_KNOCKBACK;
+    public static final ModConfigSpec.DoubleValue GOLDEN_KNOCKBACK;
+    public static final ModConfigSpec.DoubleValue GOLDEN_DAMAGE;
 
-    public static final ForgeConfigSpec.IntValue SQUID_DARKNESS_TICKS;
-    public static final ForgeConfigSpec.DoubleValue SQUID_RETREAT_SPEED;
+    public static final ModConfigSpec.IntValue SQUID_DARKNESS_TICKS;
+    public static final ModConfigSpec.DoubleValue SQUID_RETREAT_SPEED;
 
-    public static final ForgeConfigSpec.DoubleValue ROTTEN_SUMMON_CHANCE;
-    public static final ForgeConfigSpec.IntValue ROTTEN_LIFETIME_TICKS;
-    public static final ForgeConfigSpec.IntValue ROTTEN_MAX_NEARBY;
+    public static final ModConfigSpec.DoubleValue ROTTEN_SUMMON_CHANCE;
+    public static final ModConfigSpec.IntValue ROTTEN_LIFETIME_TICKS;
+    public static final ModConfigSpec.IntValue ROTTEN_MAX_NEARBY;
 
-    public static final ForgeConfigSpec.IntValue WITHER_WEAPON_DAMAGE;
-    public static final ForgeConfigSpec.DoubleValue WITHER_ARMED_FATIGUE_CHANCE;
-    public static final ForgeConfigSpec.DoubleValue WITHER_UNARMED_WEAKNESS_CHANCE;
-    public static final ForgeConfigSpec.DoubleValue WITHER_UNARMED_FATIGUE_CHANCE;
-    public static final ForgeConfigSpec.IntValue WITHER_EFFECT_TICKS;
+    public static final ModConfigSpec.IntValue WITHER_WEAPON_DAMAGE;
+    public static final ModConfigSpec.DoubleValue WITHER_ARMED_FATIGUE_CHANCE;
+    public static final ModConfigSpec.DoubleValue WITHER_UNARMED_WEAKNESS_CHANCE;
+    public static final ModConfigSpec.DoubleValue WITHER_UNARMED_FATIGUE_CHANCE;
+    public static final ModConfigSpec.IntValue WITHER_EFFECT_TICKS;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("counterattack");
         HOGLIN_KNOCKBACK = builder.comment("Extra knockback after using a hoglin shield to block a direct melee hit.")
                 .defineInRange("hoglinKnockback", 0.35, 0.0, 4.0);

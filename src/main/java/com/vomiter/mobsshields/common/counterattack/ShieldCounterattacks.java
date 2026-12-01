@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,15 +73,14 @@ public final class ShieldCounterattacks {
             ItemStack weapon = context.attackWeapon();
             int damage = ShieldConfig.WITHER_WEAPON_DAMAGE.get();
             if (damage > 0 && !weapon.isEmpty() && weapon.isDamageableItem()) {
-                weapon.hurtAndBreak(damage, attacker,
-                        entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+                weapon.hurtAndBreak(damage, attacker, EquipmentSlot.MAINHAND);
             }
             // A weapon broken by the original hit still uses the armed branch.
             witherEffect(context, MobEffects.DIG_SLOWDOWN, ShieldConfig.WITHER_ARMED_FATIGUE_CHANCE.get());
         }
     }
 
-    private static void witherEffect(CounterattackContext context, MobEffect effect, double chance) {
+    private static void witherEffect(CounterattackContext context, Holder<MobEffect> effect, double chance) {
         int duration = ShieldConfig.WITHER_EFFECT_TICKS.get();
         if (duration > 0 && context.level().random.nextDouble() < chance) {
             Vec3 attackerPos = context.attacker().position();

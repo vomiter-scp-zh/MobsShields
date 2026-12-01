@@ -11,20 +11,30 @@ import com.vomiter.mobsshields.client.renderer.RottenFleshShieldRenderer;
 import com.vomiter.mobsshields.registry.ShieldItems;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import com.vomiter.mobsshields.common.item.AbstractMobShieldItem;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class ClientEvents {
     private ClientEvents() {}
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientEvents::registerLayers);
+        modBus.addListener(ClientEvents::registerExtensions);
         modBus.addListener(ClientEvents::registerReloadListeners);
         modBus.addListener(ClientEvents::setup);
-        MinecraftForge.EVENT_BUS.addListener(ShieldTooltips::onTooltip);
+        NeoForge.EVENT_BUS.addListener(ShieldTooltips::onTooltip);
+    }
+
+    public static void registerExtensions(RegisterClientExtensionsEvent event) {
+        ShieldItems.ITEMS.getEntries().forEach(entry -> {
+            AbstractMobShieldItem item = (AbstractMobShieldItem) entry.get();
+            event.registerItem(ShieldItemExtensions.forShield(item), item);
+        });
     }
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

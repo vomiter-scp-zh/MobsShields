@@ -5,20 +5,20 @@
     "B": {
       "item": "minecraft:bone"
     },
-    "F": {
-      "item": "minecraft:rotten_flesh"
+    "K": {
+      "item": "minecraft:wither_skeleton_skull"
     },
     "S": {
       "item": "minecraft:shield"
     }
   },
   "pattern": [
-    "BFB",
-    "FSF",
-    " F "
+    "BKB",
+    "BSB",
+    " B "
   ],
   "result": {
-    "item": "mobsshields:rotten_flesh_shield"
-  },
-  "show_notification": true
+    "count": 1,
+    "id": "mobsshields:wither_rib_shield"
+  }
 }

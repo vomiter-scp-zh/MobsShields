@@ -15,7 +15,8 @@ public record CounterattackContext(ServerLevel level, LivingEntity holder,
     }
 
     public static boolean isWeapon(ItemStack stack) {
-        return stack.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
+        return stack.getAttributeModifiers().modifiers().stream().anyMatch(entry ->
+                entry.slot().test(EquipmentSlot.MAINHAND) && entry.attribute().equals(Attributes.ATTACK_DAMAGE));
     }
 
     public CounterattackContext(ServerLevel level, LivingEntity holder, LivingEntity attacker,

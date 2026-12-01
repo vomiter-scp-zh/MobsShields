@@ -1,18 +1,21 @@
-minecraft {
+neoForge {
+    version = project.neo_version
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'info'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', file('build/createSrgToMcp/output.srg').absolutePath
-            mods { "${mod_id}" { source sourceSets.main } }
+            gameDirectory = project.file('run')
+            systemProperty 'forge.logging.console.level', 'info'
         }
-        client {}
-        server { args '--nogui' }
-        gameTestServer { property 'forge.enabledGameTestNamespaces', mod_id }
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
         data {
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'),
-                    '--existing', file('src/main/resources/')
+            data()
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
         }
     }
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
 }

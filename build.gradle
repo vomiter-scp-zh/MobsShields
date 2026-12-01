@@ -1,30 +1,21 @@
 plugins {
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '6.0.54'
-    id 'com.vomiter.forge-base'
-    id 'com.vomiter.dev-runtime'
-    id 'com.vomiter.langmerge'
+    id 'net.neoforged.moddev' version '2.0.120'
+    id 'com.vomiter.neoforge-base'
 }
 
-vomiterMod {
+vomiterNeoForge {
     modId = mod_id
-    enableMixinExtras = false
-    enableMixinTemplate = false
-    enableSharedManifest = false
-    enableJarJarPlumbing = false
+    enableGenerateModMetadata = false
     enableDevJar = false
 }
-langMerge { modId = mod_id }
+
 version = mod_version
 group = mod_group_id
 base { archivesName = mod_id }
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
-    copyIdeResources = true
-}
 apply from: 'gradle/runs.gradle'
 apply from: 'gradle/publishing-local.gradle'
 
@@ -33,9 +24,8 @@ repositories {
     maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
 }
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    runtimeOnly fg.deobf('curse.maven:mobs-use-shields-1479835:8926669')
-    runtimeOnly fg.deobf('curse.maven:neurolib-1484243:7897734')
+    runtimeOnly 'curse.maven:mobs-use-shields-1479835:9733686'
+    runtimeOnly 'curse.maven:neurolib-1484243:7798811'
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
@@ -46,5 +36,5 @@ tasks.named('jar', Jar).configure {
         'Implementation-Version': mod_version,
         'Implementation-Vendor': mod_authors
     ])
-    finalizedBy 'reobfJar'
+
 }

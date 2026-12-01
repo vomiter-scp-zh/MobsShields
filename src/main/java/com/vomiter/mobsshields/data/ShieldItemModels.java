@@ -4,9 +4,9 @@ import com.vomiter.mobsshields.MobsShields;
 import com.vomiter.mobsshields.registry.ShieldItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class ShieldItemModels extends ItemModelProvider {
     public ShieldItemModels(PackOutput output, ExistingFileHelper helper) {
@@ -23,7 +23,7 @@ public final class ShieldItemModels extends ItemModelProvider {
     }
 
     private void shield(Item item) {
-        String name = ForgeRegistries.ITEMS.getKey(item).getPath();
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
         var blocking = withExistingParent(name + "_blocking", mcLoc("item/shield_blocking"))
                 .texture("particle", modLoc("entity/shield/" + name));
         withExistingParent(name, mcLoc("item/shield"))
